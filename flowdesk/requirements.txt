@@ -1,0 +1,11 @@
+streamlit
+anthropic
+langchain
+langchain-community
+chromadb
+python-dotenv
+requests
+sentence-transformers
+fastapi
+uvicorn[standard]
+pydantic

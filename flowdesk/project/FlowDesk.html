@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>FlowDesk · Customer Service Assistant</title>
+<meta name="viewport" content="width=1280" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --navy: #003d6a;
+    --navy-700: #002d50;
+    --navy-50: #eaf2f8;
+    --amber: #f47920;
+    --amber-600: #d8651a;
+    --amber-50: #fff3e8;
+    --ink: #1a2230;
+    --ink-2: #4a5667;
+    --muted: #6b7682;
+    --line: #e4e8ee;
+    --bg: #f5f6f8;
+  }
+  html, body { font-family: 'Inter', system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .btn-tracking { letter-spacing: 0.04em; }
+  .card-shadow { box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 4px 14px rgba(15,23,42,0.06); }
+  .card-shadow-hover:hover { box-shadow: 0 2px 6px rgba(15,23,42,0.06), 0 10px 22px rgba(15,23,42,0.08); transform: translateY(-1px); }
+  .focus-ring:focus { outline: none; box-shadow: 0 0 0 3px rgba(0,61,106,0.18); border-color: var(--navy); }
+  .stripes {
+    background-image: repeating-linear-gradient(135deg, #eef1f5 0 8px, #f5f6f8 8px 16px);
+  }
+  /* spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin 0.9s linear infinite; }
+  @keyframes pulseDot { 0%,100%{opacity:.3} 50%{opacity:1} }
+  .pulse-dot { animation: pulseDot 1.2s ease-in-out infinite; }
+  @keyframes barFill { from { width: 0% } }
+  .bar-fill { animation: barFill 1.2s ease-out; }
+  @keyframes slideUp { from { opacity:0; transform: translateY(8px) } to { opacity:1; transform: translateY(0) } }
+  .slide-up { animation: slideUp 280ms ease-out both; }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  .fade-in { animation: fadeIn 220ms ease-out both; }
+  /* checkmark draw */
+  @keyframes draw { from { stroke-dashoffset: 24 } to { stroke-dashoffset: 0 } }
+  .check-path { stroke-dasharray: 24; animation: draw 380ms ease-out forwards; }
+  .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #cfd5dd; border-radius: 8px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+/* ---------- Icons (Lucide-style, original line-icons) ---------- */
+const Icon = ({ path, size=18, stroke=1.75, className="" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
+       className={className} aria-hidden="true">{path}</svg>
+);
+const Ic = {
+  mail:   <Icon path={<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>} />,
+  chat:   <Icon path={<><path d="M21 12a8 8 0 1 1-3.2-6.4L21 4l-1.4 3.2A8 8 0 0 1 21 12Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></>} />,
+  phone:  <Icon path={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.7 12.7 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.7 12.7 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/>} />,
+  bell:   <Icon path={<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></>} />,
+  gear:   <Icon path={<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></>} />,
+  search: <Icon path={<><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></>} />,
+  tag:    <Icon path={<><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></>} />,
+  edit:   <Icon path={<><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></>} />,
+  check:  <Icon path={<path className="check-path" d="m5 12 4 4 10-10"/>} />,
+  chev:   <Icon path={<path d="m6 9 6 6 6-6"/>} />,
+  send:   <Icon path={<><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></>} />,
+  refresh:<Icon path={<><path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"/><path d="M3 21v-5h5"/></>} />,
+  alert:  <Icon path={<><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></>} />,
+  arrowL: <Icon path={<><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></>} />,
+  doc:    <Icon path={<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></>} />,
+  clock:  <Icon path={<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>} />,
+  bolt:   <Icon path={<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>} />,
+  user:   <Icon path={<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>} />,
+  filter: <Icon path={<path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3Z"/>} />,
+  link:   <Icon path={<><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></>} />,
+};
+
+/* ---------- Data ---------- */
+const TICKETS = [
+  { id:'TCK-48217', channel:'email', from:'mike.delgado@dgplumb.co', name:'Mike Delgado · DG Plumbing LLC',
+    subject:'Order #SH-771042 — Wrong fitting size shipped',
+    preview:'Hi team, the case of 1" PEX elbows I received this morning are actually 3/4". I have a job tomorrow morning and need the correct size overnighted if possible. Order number is SH-771042…',
+    ts:'2 min ago', tsAbs:'10:42 AM', priority:'high', tags:['order issue','shipping'] },
+  { id:'TCK-48216', channel:'chat',  from:'rsutton@suttonmech.com', name:'Renee Sutton · Sutton Mechanical',
+    subject:null,
+    preview:'Looking for a cross-reference on a Taco 007-F5 circulator — the model on our spec sheet shows 008-F6. Are these interchangeable for a residential boiler loop?',
+    ts:'6 min ago', tsAbs:'10:38 AM', priority:'medium', tags:['product question'] },
+  { id:'TCK-48215', channel:'email', from:'accounts@northstarhvac.net', name:'North Star HVAC · Accounting',
+    subject:'Tax-exempt status renewal — Reseller cert attached',
+    preview:'Attached please find our updated reseller certificate for 2026. Could you apply this to account #44012 and confirm tax-exempt status has been reapplied before our next order?',
+    ts:'18 min ago', tsAbs:'10:26 AM', priority:'low', tags:['account','tax-exempt'] },
+  { id:'TCK-48214', channel:'phone', from:'+1 (917) 555-0142', name:'Voicemail · Unmatched number',
+    subject:'VM transcript — 1m 14s',
+    preview:'"…yeah hi, I ordered a Rinnai tankless last week, the box came damaged but the unit looks okay. I need to know if I should install it or send it back, please call me back at this number…"',
+    ts:'31 min ago', tsAbs:'10:13 AM', priority:'medium', tags:['damaged','warranty'] },
+  { id:'TCK-48213', channel:'email', from:'jordan.k@kappadev.io', name:'Jordan K. · Kappa Dev Group',
+    subject:'Bulk quote request — 240x Uponor ProPEX rings',
+    preview:'Building out a 24-unit multifamily, looking for pricing on 240 Uponor ProPEX rings in 1/2" plus a matching expansion tool. Any volume discount available for the full BOM?',
+    ts:'1 hr ago', tsAbs:'9:44 AM', priority:'low', tags:['quote','bulk'] },
+];
+
+const CLASSIFICATION = {
+  category: 'Order Issue · Wrong Item Shipped',
+  tags: ['Shipping', 'Order Correction', 'Expedite Request'],
+  priority: 'high',
+  confidence: 0.94,
+  customerTier: 'Pro · Tier 2',
+  sentiment: 'Frustrated — time-sensitive',
+};
+
+const KB_RESULTS = [
+  { title:'Policy · Wrong-item shipments and expedite eligibility', source:'CS Handbook §4.2', score:0.97,
+    snippet:'For verified wrong-item shipments on Pro accounts, agents are pre-authorized to issue overnight replacement at no charge when the original order was placed before 2:00 PM ET…' },
+  { title:'SOP · Issuing call tags for return of incorrect items', source:'Ops Runbook · Returns', score:0.91,
+    snippet:'Generate a UPS call tag from the Returns tool using the original order number. Customer is not required to repackage if original packaging is reusable…' },
+  { title:'Product · 1" vs 3/4" PEX elbow SKUs (frequent confusion)', source:'Product KB · PEX Fittings', score:0.83,
+    snippet:'SKU 21155 (1" PEX elbow) and SKU 21154 (3/4" PEX elbow) ship in visually similar bulk cases. Confirm SKU on packing slip before processing replacement…' },
+];
+
+const DRAFT_TEMPLATE = `Hi Mike,
+
+Thanks for flagging this — I'm sorry the wrong elbows showed up the day before your job. I've confirmed on order SH-771042 that the case shipped was SKU 21154 (3/4") instead of the SKU 21155 (1") you ordered.
+
+Here's what I've set up:
+
+• A replacement case of 1" PEX elbows (SKU 21155) is going out today on UPS Next Day Air at no charge. Tracking will hit your inbox within the hour.
+• A pre-paid UPS call tag for the incorrect case is attached to this email. No need to repackage — the original box is fine.
+• I've added a one-time $25 credit to your DG Plumbing account for the inconvenience.
+
+If anything changes on timing for tomorrow's job, reply to this thread and I'll keep an eye on it.
+
+— Alex
+FlowDesk CS · SupplyHouse Pro Team`;
+
+/* ---------- Helpers ---------- */
+const channelIcon = (c) => ({email:Ic.mail, chat:Ic.chat, phone:Ic.phone})[c];
+const channelLabel = (c) => ({email:'Email', chat:'Live Chat', phone:'Voicemail'})[c];
+const priorityMeta = (p) => ({
+  high:   { label:'High',   bg:'bg-rose-50',   text:'text-rose-700',   dot:'#dc3545', ring:'ring-rose-200' },
+  medium: { label:'Medium', bg:'bg-amber-50',  text:'text-amber-700',  dot:'#d97706', ring:'ring-amber-200' },
+  low:    { label:'Low',    bg:'bg-emerald-50',text:'text-emerald-700',dot:'#16a34a', ring:'ring-emerald-200' },
+}[p]);
+
+/* ---------- Brand mark (original, not a logo recreation) ---------- */
+function BrandMark() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div className="relative h-9 w-9 rounded-md flex items-center justify-center"
+           style={{ background:'rgba(255,255,255,0.08)', border:'1px solid rgba(255,255,255,0.16)' }}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6h12.5a3.5 3.5 0 0 1 0 7H10" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M4 13h8.5a3.5 3.5 0 0 1 0 7H7" stroke="var(--amber)" strokeWidth="2" strokeLinecap="round"/>
+          <circle cx="4" cy="6" r="1.4" fill="#fff"/>
+          <circle cx="4" cy="13" r="1.4" fill="var(--amber)"/>
+        </svg>
+      </div>
+      <div className="leading-tight">
+        <div className="text-white text-[17px] font-semibold tracking-tight">FlowDesk</div>
+        <div className="text-[11px] uppercase tracking-[0.14em]" style={{color:'rgba(255,255,255,0.62)'}}>Customer Service Assistant</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Header ---------- */
+function Header({ tab, onTab, queueCount, processingCount, reviewCount }) {
+  const tabs = [
+    { id:'incoming',   label:'Incoming Tickets', count: queueCount },
+    { id:'processing', label:'Processing',       count: processingCount },
+    { id:'review',     label:'Review',           count: reviewCount },
+  ];
+  return (
+    <header style={{ background:'var(--navy)' }} className="text-white">
+      <div className="max-w-[1440px] mx-auto px-8 pt-4">
+        <div className="flex items-center justify-between">
+          <BrandMark />
+          <div className="flex items-center gap-3">
+            <button className="relative p-2 rounded-md hover:bg-white/10 transition" aria-label="Notifications">
+              <span className="text-white">{Ic.bell}</span>
+              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full" style={{background:'var(--amber)'}}></span>
+            </button>
+            <button className="p-2 rounded-md hover:bg-white/10 transition" aria-label="Settings">
+              <span className="text-white">{Ic.gear}</span>
+            </button>
+            <div className="h-6 w-px bg-white/20 mx-1"></div>
+            <div className="flex items-center gap-2.5 pr-1">
+              <div className="h-8 w-8 rounded-full flex items-center justify-center text-[12px] font-semibold"
+                   style={{background:'var(--amber)', color:'#2a1a05'}}>AR</div>
+              <div className="leading-tight">
+                <div className="text-[13px] font-medium">Alex Romero</div>
+                <div className="text-[11px]" style={{color:'rgba(255,255,255,0.62)'}}>Pro Team · Available</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav className="mt-5 flex items-center gap-1">
+          {tabs.map(t => {
+            const active = tab === t.id;
+            return (
+              <button key={t.id} onClick={()=>onTab(t.id)}
+                className={"relative px-4 py-2.5 text-[13px] font-medium transition flex items-center gap-2 " +
+                          (active ? "text-white" : "text-white/65 hover:text-white")}>
+                {t.label}
+                <span className={"inline-flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-full text-[11px] font-semibold " +
+                                 (active ? "text-white" : "text-white/80")}
+                      style={{ background: active ? 'var(--amber)' : 'rgba(255,255,255,0.12)' }}>
+                  {t.count}
+                </span>
+                {active && <span className="absolute left-3 right-3 -bottom-px h-[3px] rounded-t-sm" style={{background:'var(--amber)'}}></span>}
+              </button>
+            );
+          })}
+          <div className="ml-auto flex items-center gap-2 pb-2">
+            <span className="text-[11px] uppercase tracking-[0.14em]" style={{color:'rgba(255,255,255,0.55)'}}>Shift</span>
+            <span className="text-[12px] font-medium">7:00 AM – 3:30 PM ET</span>
+          </div>
+        </nav>
+      </div>
+      <div className="h-px w-full" style={{background:'rgba(255,255,255,0.12)'}}></div>
+    </header>
+  );
+}
+
+/* ---------- Screen 1: Incoming ---------- */
+function MetricCard({ label, value, sub, accent }) {
+  return (
+    <div className="bg-white rounded-lg card-shadow p-4 border" style={{borderColor:'var(--line)'}}>
+      <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>{label}</div>
+      <div className="mt-1 flex items-baseline gap-2">
+        <div className="text-[26px] font-semibold tracking-tight" style={{color:'var(--ink)'}}>{value}</div>
+        {accent && <span className="text-[11px] font-medium" style={{color:accent.color}}>{accent.text}</span>}
+      </div>
+      {sub && <div className="text-[12px] mt-0.5" style={{color:'var(--muted)'}}>{sub}</div>}
+    </div>
+  );
+}
+
+function ChannelChip({ channel }) {
+  const bg = { email:'#eaf2f8', chat:'#eef7f1', phone:'#fff3e8' }[channel];
+  const fg = { email:'var(--navy)', chat:'#1e7a45', phone:'#a04a0e' }[channel];
+  return (
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium"
+          style={{ background:bg, color:fg }}>
+      <span style={{color:fg}}>{channelIcon(channel)}</span>
+      {channelLabel(channel)}
+    </span>
+  );
+}
+
+function TicketTile({ t, onProcess, processing, expanded, onToggle }) {
+  const pm = priorityMeta(t.priority);
+  const sideBg = { high:'#fbe2e5', medium:'#fdecd3', low:'#daf0e2' }[t.priority];
+  return (
+    <article
+      onClick={onToggle}
+      className={"group relative bg-white rounded-lg border card-shadow card-shadow-hover transition cursor-pointer overflow-hidden " +
+                 (expanded ? "col-span-2" : "")}
+      style={{
+        borderColor: expanded ? 'var(--navy)' : 'var(--line)',
+        boxShadow: expanded ? '0 4px 14px rgba(0,61,106,0.10), 0 1px 2px rgba(0,0,0,0.04)' : undefined,
+      }}
+    >
+      {/* priority side bar */}
+      <span className="absolute left-0 top-0 bottom-0 w-1" style={{background: pm.dot}}></span>
+
+      <div className="pl-5 pr-4 py-4">
+        {/* top row: id + channel + age */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11.5px] px-1.5 py-0.5 rounded" style={{background:'#f1f3f7', color:'var(--ink-2)'}}>{t.id}</span>
+            <ChannelChip channel={t.channel} />
+          </div>
+          <div className="flex items-center gap-1 text-[11.5px]" style={{color:'var(--muted)'}}>
+            <span style={{color:'var(--muted)'}}>{Ic.clock}</span>
+            <span>{t.ts}</span>
+          </div>
+        </div>
+
+        {/* subject / preview */}
+        <div className="mt-3">
+          <div className="text-[14.5px] font-semibold leading-snug" style={{color:'var(--ink)'}}>
+            {t.subject || (t.channel==='chat' ? 'Live chat — question' : 'Voicemail transcript')}
+          </div>
+          <div className="mt-1 flex items-center gap-1.5 text-[12px]" style={{color:'var(--ink-2)'}}>
+            <span style={{color:'var(--muted)'}}>{Ic.user}</span>
+            <span className="font-medium">{t.name}</span>
+          </div>
+        </div>
+
+        {!expanded && (
+          <p className="mt-2.5 text-[13px] leading-relaxed line-clamp-2" style={{color:'var(--ink-2)'}}>{t.preview}</p>
+        )}
+
+        {/* footer row when collapsed */}
+        {!expanded && (
+          <div className="mt-3 flex items-center justify-between">
+            <span className={"inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium " + pm.bg + " " + pm.text}>
+              <span className="h-1.5 w-1.5 rounded-full" style={{background:pm.dot}}></span>
+              {pm.label}
+            </span>
+            <div className="flex items-center gap-1.5 flex-wrap justify-end">
+              {t.tags.slice(0,2).map(tag => (
+                <span key={tag} className="text-[10.5px] px-2 py-0.5 rounded-full border"
+                      style={{borderColor:'var(--line)', color:'var(--ink-2)', background:'#fafbfc'}}>{tag}</span>
+              ))}
+              <span className="text-[11px] inline-flex items-center gap-0.5 ml-1" style={{color:'var(--navy)'}}>
+                Details <span className="transition-transform group-hover:translate-y-px">{Ic.chev}</span>
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* expanded body */}
+        {expanded && (
+          <div className="mt-3 fade-in" onClick={e=>e.stopPropagation()}>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className={"inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium " + pm.bg + " " + pm.text}>
+                <span className="h-1.5 w-1.5 rounded-full" style={{background:pm.dot}}></span>
+                {pm.label} priority
+              </span>
+              {t.tags.map(tag => (
+                <span key={tag} className="text-[10.5px] px-2 py-0.5 rounded-full border"
+                      style={{borderColor:'var(--line)', color:'var(--ink-2)', background:'#fafbfc'}}>{tag}</span>
+              ))}
+              <span className="ml-auto text-[11.5px]" style={{color:'var(--muted)'}}>
+                <span className="font-mono">{t.tsAbs}</span> · {t.from}
+              </span>
+            </div>
+
+            <div className="mt-3 rounded-md p-3 text-[13px] leading-relaxed whitespace-pre-line"
+                 style={{background:'#f7f8fb', color:'var(--ink-2)', border:'1px solid #eef1f5'}}>
+              {t.preview}
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 gap-3 text-[12px]">
+              <div className="rounded-md p-2.5" style={{background:'var(--navy-50)'}}>
+                <div className="text-[10.5px] uppercase tracking-[0.12em]" style={{color:'var(--navy)'}}>Suggested category</div>
+                <div className="font-medium mt-0.5" style={{color:'var(--ink)'}}>{t.tags[0] || 'General'}</div>
+              </div>
+              <div className="rounded-md p-2.5" style={{background:'#fafbfc', border:'1px solid var(--line)'}}>
+                <div className="text-[10.5px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Customer</div>
+                <div className="font-medium mt-0.5" style={{color:'var(--ink)'}}>Pro · Tier 2</div>
+              </div>
+              <div className="rounded-md p-2.5" style={{background:'#fafbfc', border:'1px solid var(--line)'}}>
+                <div className="text-[10.5px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>SLA window</div>
+                <div className="font-medium mt-0.5" style={{color:'var(--ink)'}}>{t.priority==='high' ? '< 30 min' : t.priority==='medium' ? '< 2 hr' : '< 24 hr'}</div>
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between">
+              <button onClick={onToggle}
+                      className="text-[12px] inline-flex items-center gap-1" style={{color:'var(--muted)'}}>
+                Collapse <span className="rotate-180 inline-block">{Ic.chev}</span>
+              </button>
+              <div className="flex items-center gap-2">
+                <button className="text-[11.5px] font-medium px-3 py-2 rounded-md border transition hover:bg-gray-50"
+                        style={{borderColor:'var(--line)', color:'var(--ink-2)', background:'white'}}>
+                  Assign to me
+                </button>
+                <button
+                  onClick={(e)=>{ e.stopPropagation(); onProcess(t); }}
+                  disabled={processing}
+                  className="inline-flex items-center gap-2 text-white text-[12px] font-semibold btn-tracking uppercase px-4 py-2 rounded-md transition disabled:opacity-60"
+                  style={{background:'var(--navy)'}}
+                  onMouseEnter={e=>{ if(!processing) e.currentTarget.style.background='var(--navy-700)'; }}
+                  onMouseLeave={e=>{ e.currentTarget.style.background='var(--navy)'; }}
+                >
+                  <span>{Ic.bolt}</span>
+                  Process Ticket
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function IncomingScreen({ tickets, onProcess, processingId }) {
+  const [expandedId, setExpandedId] = useState(null);
+  return (
+    <div className="max-w-[1440px] mx-auto px-8 py-6 grid grid-cols-[1fr_320px] gap-6">
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h1 className="text-[22px] font-semibold tracking-tight">Incoming queue</h1>
+            <p className="text-[13px]" style={{color:'var(--muted)'}}>{tickets.length} tickets awaiting triage · click a tile to preview, then process</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <span className="absolute left-2.5 top-1/2 -translate-y-1/2" style={{color:'var(--muted)'}}>{Ic.search}</span>
+              <input placeholder="Search by ticket, customer, SKU…"
+                     className="pl-8 pr-3 py-2 w-72 text-[13px] bg-white border rounded-md focus-ring transition"
+                     style={{borderColor:'var(--line)'}} />
+            </div>
+            <button className="inline-flex items-center gap-1.5 px-3 py-2 text-[13px] bg-white border rounded-md hover:bg-gray-50 transition"
+                    style={{borderColor:'var(--line)', color:'var(--ink-2)'}}>
+              <span>{Ic.filter}</span> All channels
+              <span style={{color:'var(--muted)'}}>{Ic.chev}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 auto-rows-min">
+          {tickets.map(t => (
+            <TicketTile
+              key={t.id}
+              t={t}
+              onProcess={onProcess}
+              processing={processingId === t.id}
+              expanded={expandedId === t.id}
+              onToggle={()=> setExpandedId(id => id === t.id ? null : t.id)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Sidebar */}
+      <aside className="space-y-3">
+        <div className="grid grid-cols-1 gap-3">
+          <MetricCard label="Open tickets" value="18" sub="across all channels" accent={{text:'↑ 4 vs yesterday', color:'#a04a0e'}} />
+          <MetricCard label="Avg. response time" value="6m 42s" sub="last 24h, Pro queue" accent={{text:'↓ 1m 12s', color:'#1e7a45'}} />
+          <MetricCard label="Resolved today" value="34" sub="goal: 40 by 3:30 PM" />
+        </div>
+
+        <div className="bg-white rounded-lg border card-shadow p-4" style={{borderColor:'var(--line)'}}>
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Today by channel</div>
+            <div className="text-[11px] font-mono" style={{color:'var(--muted)'}}>since 7:00 AM</div>
+          </div>
+          {[
+            { label:'Email',     v:18, total:24, c:'var(--navy)' },
+            { label:'Live chat', v:9,  total:24, c:'#1e7a45' },
+            { label:'Voicemail', v:4,  total:24, c:'var(--amber)' },
+          ].map(r => (
+            <div key={r.label} className="mt-3">
+              <div className="flex items-center justify-between text-[12px]">
+                <span style={{color:'var(--ink-2)'}}>{r.label}</span>
+                <span className="font-mono" style={{color:'var(--ink-2)'}}>{r.v}</span>
+              </div>
+              <div className="mt-1 h-2 rounded-full" style={{background:'#eef1f5'}}>
+                <div className="h-2 rounded-full bar-fill" style={{ width: `${(r.v/r.total)*100}%`, background: r.c }}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="rounded-lg p-4" style={{background:'var(--navy-50)', border:'1px solid #cfdfeb'}}>
+          <div className="flex items-start gap-2">
+            <span style={{color:'var(--navy)'}}>{Ic.bolt}</span>
+            <div>
+              <div className="text-[13px] font-semibold" style={{color:'var(--navy)'}}>AI assist is on</div>
+              <p className="text-[12px] mt-0.5" style={{color:'var(--ink-2)'}}>
+                Drafts are auto-generated when you process a ticket. You always approve before send.
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/* ---------- Screen 2: Processing ---------- */
+const STEPS = [
+  { id:'classify', label:'Classification',    icon: Ic.tag,    status:'🔍 Classifying ticket…' },
+  { id:'search',   label:'Knowledge Search',  icon: Ic.search, status:'📚 Searching knowledge base…' },
+  { id:'draft',    label:'Draft Generation',  icon: Ic.edit,   status:'✍️ Generating draft response…' },
+];
+
+function Stepper({ stepIdx }) {
+  return (
+    <div className="bg-white rounded-lg border card-shadow p-5" style={{borderColor:'var(--line)'}}>
+      <div className="flex items-center">
+        {STEPS.map((s, i) => {
+          const done = i < stepIdx;
+          const active = i === stepIdx;
+          const color = done ? '#1e7a45' : active ? 'var(--navy)' : '#aab2bd';
+          return (
+            <React.Fragment key={s.id}>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="h-9 w-9 rounded-full flex items-center justify-center transition"
+                     style={{
+                       background: done ? '#e7f4ec' : active ? 'var(--navy-50)' : '#f1f3f7',
+                       color,
+                       boxShadow: active ? '0 0 0 4px rgba(0,61,106,0.10)' : 'none',
+                     }}>
+                  {done ? Ic.check : active
+                    ? <span className="block h-3 w-3 rounded-full" style={{background:'var(--navy)'}}><span className="block h-3 w-3 rounded-full pulse-dot" style={{background:'var(--navy)'}}></span></span>
+                    : s.icon}
+                </div>
+                <div className="leading-tight">
+                  <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>
+                    Step {i+1} of {STEPS.length}
+                  </div>
+                  <div className="text-[14px] font-semibold" style={{color: done || active ? 'var(--ink)' : 'var(--muted)'}}>{s.label}</div>
+                </div>
+              </div>
+              {i < STEPS.length - 1 && (
+                <div className="flex-1 h-px mx-4" style={{background: done ? '#cce4d3' : '#eef1f5'}}></div>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+
+      {stepIdx < STEPS.length && (
+        <div className="mt-4 flex items-center gap-2.5 text-[13px] fade-in" key={stepIdx}>
+          <span className="inline-block h-4 w-4 rounded-full border-2 spin"
+                style={{borderColor:'#cfdfeb', borderTopColor:'var(--navy)'}}></span>
+          <span style={{color:'var(--ink-2)'}}>{STEPS[stepIdx].status}</span>
+        </div>
+      )}
+      {stepIdx >= STEPS.length && (
+        <div className="mt-4 flex items-center gap-2 text-[13px] fade-in" style={{color:'#1e7a45'}}>
+          <span>{Ic.check}</span> All steps complete — ready for agent review.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ResultCard({ title, badge, defaultOpen=true, children }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="bg-white rounded-lg border card-shadow slide-up" style={{borderColor:'var(--line)'}}>
+      <button onClick={()=>setOpen(o=>!o)}
+              className="w-full flex items-center justify-between px-5 py-3.5 text-left">
+        <div className="flex items-center gap-3">
+          <span className="text-[14px] font-semibold" style={{color:'var(--ink)'}}>{title}</span>
+          {badge}
+        </div>
+        <span className={"transition-transform " + (open ? "rotate-180" : "")} style={{color:'var(--muted)'}}>{Ic.chev}</span>
+      </button>
+      {open && <div className="px-5 pb-5 fade-in">{children}</div>}
+    </div>
+  );
+}
+
+function ClassificationResult() {
+  const pm = priorityMeta(CLASSIFICATION.priority);
+  return (
+    <ResultCard
+      title="Classification"
+      badge={<span className="text-[11px] font-mono" style={{color:'var(--muted)'}}>confidence {Math.round(CLASSIFICATION.confidence*100)}%</span>}
+    >
+      <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+        <div>
+          <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Category</div>
+          <div className="text-[14px] font-medium mt-1" style={{color:'var(--ink)'}}>{CLASSIFICATION.category}</div>
+        </div>
+        <div>
+          <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Priority</div>
+          <span className={"inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded text-[12px] font-medium " + pm.bg + " " + pm.text}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{background:pm.dot}}></span> {pm.label}
+          </span>
+        </div>
+        <div>
+          <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Tags</div>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            {CLASSIFICATION.tags.map(t =>
+              <span key={t} className="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                    style={{background:'var(--navy-50)', color:'var(--navy)'}}>{t}</span>
+            )}
+          </div>
+        </div>
+        <div>
+          <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Customer</div>
+          <div className="text-[14px] font-medium mt-1" style={{color:'var(--ink)'}}>{CLASSIFICATION.customerTier}</div>
+          <div className="text-[12px]" style={{color:'var(--muted)'}}>Sentiment: {CLASSIFICATION.sentiment}</div>
+        </div>
+      </div>
+    </ResultCard>
+  );
+}
+
+function KbResults() {
+  return (
+    <ResultCard title="Knowledge base matches" badge={<span className="font-mono text-[11px]" style={{color:'var(--muted)'}}>{KB_RESULTS.length} results</span>}>
+      <div className="space-y-3">
+        {KB_RESULTS.map((r,i) => (
+          <div key={i} className="border rounded-md p-3.5" style={{borderColor:'var(--line)'}}>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span style={{color:'var(--navy)'}}>{Ic.doc}</span>
+                  <span className="text-[13.5px] font-semibold" style={{color:'var(--ink)'}}>{r.title}</span>
+                </div>
+                <div className="text-[11px] mt-0.5 font-mono" style={{color:'var(--muted)'}}>{r.source}</div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="w-28 h-1.5 rounded-full" style={{background:'#eef1f5'}}>
+                  <div className="h-1.5 rounded-full bar-fill" style={{ width: `${r.score*100}%`, background:'var(--navy)' }}></div>
+                </div>
+                <span className="text-[11px] font-mono tabular-nums" style={{color:'var(--ink-2)'}}>{r.score.toFixed(2)}</span>
+              </div>
+            </div>
+            <p className="text-[13px] mt-2 leading-relaxed" style={{color:'var(--ink-2)'}}>{r.snippet}</p>
+          </div>
+        ))}
+      </div>
+    </ResultCard>
+  );
+}
+
+function DraftPreview({ draft }) {
+  return (
+    <ResultCard
+      title="Draft response"
+      badge={<span className="text-[11px] font-mono" style={{color:'var(--muted)'}}>auto-generated · 187 words</span>}
+    >
+      <textarea
+        readOnly
+        value={draft}
+        className="w-full h-56 bg-white border rounded-md p-3.5 text-[13.5px] leading-relaxed font-sans resize-none focus-ring scrollbar-thin"
+        style={{borderColor:'var(--line)', color:'var(--ink)'}}
+      />
+      <div className="mt-2 text-[12px] flex items-center gap-2" style={{color:'var(--muted)'}}>
+        <span>{Ic.alert}</span>
+        Draft not sent — full review on the next screen.
+      </div>
+    </ResultCard>
+  );
+}
+
+function ProcessingScreen({ ticket, stepIdx, onCancel, onContinue }) {
+  if (!ticket) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-8 py-12 text-center">
+        <p style={{color:'var(--muted)'}}>No ticket is currently processing. Select a ticket on the Incoming tab.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="max-w-[1440px] mx-auto px-8 py-6 grid grid-cols-[1fr_360px] gap-6">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <button onClick={onCancel} className="text-[12px] inline-flex items-center gap-1" style={{color:'var(--muted)'}}>
+                <span>{Ic.arrowL}</span> Cancel and return to queue
+              </button>
+            </div>
+            <h1 className="text-[22px] font-semibold tracking-tight mt-1">
+              Processing <span className="font-mono text-[16px] px-1.5 py-0.5 rounded ml-1"
+                               style={{background:'#f1f3f7', color:'var(--ink-2)'}}>{ticket.id}</span>
+            </h1>
+            <p className="text-[13px]" style={{color:'var(--muted)'}}>{ticket.name} · {channelLabel(ticket.channel)}</p>
+          </div>
+          {stepIdx >= STEPS.length && (
+            <button onClick={onContinue}
+                    className="inline-flex items-center gap-2 text-white text-[12px] font-semibold btn-tracking uppercase px-4 py-2 rounded-md transition"
+                    style={{background:'var(--amber)'}}
+                    onMouseEnter={e=>e.currentTarget.style.background='var(--amber-600)'}
+                    onMouseLeave={e=>e.currentTarget.style.background='var(--amber)'}>
+              Continue to Review <span>{Ic.send}</span>
+            </button>
+          )}
+        </div>
+
+        <Stepper stepIdx={stepIdx} />
+
+        {stepIdx >= 1 && <ClassificationResult />}
+        {stepIdx >= 2 && <KbResults />}
+        {stepIdx >= 3 && <DraftPreview draft={DRAFT_TEMPLATE} />}
+      </div>
+
+      <aside className="space-y-3">
+        <div className="bg-white rounded-lg border card-shadow p-4" style={{borderColor:'var(--line)'}}>
+          <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Source ticket</div>
+          <div className="mt-2 flex items-center gap-2 flex-wrap">
+            <span className="font-mono text-[12px] px-2 py-0.5 rounded" style={{background:'#f1f3f7', color:'var(--ink-2)'}}>{ticket.id}</span>
+            <ChannelChip channel={ticket.channel} />
+          </div>
+          <div className="mt-3 text-[13px] font-semibold" style={{color:'var(--ink)'}}>{ticket.name}</div>
+          <div className="text-[12px]" style={{color:'var(--muted)'}}>{ticket.from}</div>
+          {ticket.subject && (
+            <div className="text-[13px] mt-2"><span style={{color:'var(--muted)'}}>Subject: </span>{ticket.subject}</div>
+          )}
+          <div className="mt-3 text-[13px] leading-relaxed p-3 rounded-md" style={{background:'#f7f8fb', color:'var(--ink-2)'}}>
+            {ticket.preview}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg border card-shadow p-4" style={{borderColor:'var(--line)'}}>
+          <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Pipeline timing</div>
+          <div className="mt-2 space-y-2 text-[13px]">
+            <div className="flex justify-between"><span style={{color:'var(--ink-2)'}}>Classification</span><span className="font-mono" style={{color: stepIdx>=1?'var(--ink)':'var(--muted)'}}>{stepIdx>=1?'0.42s':'—'}</span></div>
+            <div className="flex justify-between"><span style={{color:'var(--ink-2)'}}>Knowledge search</span><span className="font-mono" style={{color: stepIdx>=2?'var(--ink)':'var(--muted)'}}>{stepIdx>=2?'1.18s':'—'}</span></div>
+            <div className="flex justify-between"><span style={{color:'var(--ink-2)'}}>Draft generation</span><span className="font-mono" style={{color: stepIdx>=3?'var(--ink)':'var(--muted)'}}>{stepIdx>=3?'2.34s':'—'}</span></div>
+            <div className="h-px my-1" style={{background:'var(--line)'}}></div>
+            <div className="flex justify-between"><span className="font-medium" style={{color:'var(--ink)'}}>Total</span><span className="font-mono font-medium" style={{color:'var(--ink)'}}>{stepIdx>=3?'3.94s':'…'}</span></div>
+          </div>
+        </div>
+
+        <div className="rounded-lg p-4" style={{background:'var(--amber-50)', border:'1px solid #f6d6b5'}}>
+          <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'#a04a0e'}}>Heads up</div>
+          <p className="text-[13px] mt-1" style={{color:'#5a3208'}}>
+            This ticket is flagged <strong>high priority</strong> — customer mentions a same-day deadline. Draft includes overnight shipping at no charge per CS Handbook §4.2.
+          </p>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/* ---------- Screen 3: Review ---------- */
+function ReviewScreen({ ticket, onBack, onSent }) {
+  const [draft, setDraft] = useState(DRAFT_TEMPLATE);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
+  const [tone, setTone] = useState('Direct');
+
+  const send = () => {
+    setSending(true);
+    setTimeout(()=> {
+      setSending(false);
+      setSent(true);
+      setTimeout(()=> onSent(ticket), 1100);
+    }, 900);
+  };
+  const regen = () => {
+    setRegenerating(true);
+    setTimeout(()=> {
+      setDraft(DRAFT_TEMPLATE + "\n\n(Regenerated · alternate phrasing on the credit line.)");
+      setRegenerating(false);
+    }, 1100);
+  };
+
+  if (!ticket) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-8 py-12 text-center">
+        <p style={{color:'var(--muted)'}}>Nothing to review yet. Process a ticket from the queue first.</p>
+      </div>
+    );
+  }
+
+  const pm = priorityMeta(CLASSIFICATION.priority);
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-8 py-6">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <button onClick={onBack} className="text-[12px] inline-flex items-center gap-1 mb-1" style={{color:'var(--muted)'}}>
+            <span>{Ic.arrowL}</span> Back to tickets
+          </button>
+          <h1 className="text-[22px] font-semibold tracking-tight">Agent review</h1>
+          <p className="text-[13px]" style={{color:'var(--muted)'}}>Review the draft, make edits, then approve to send.</p>
+        </div>
+        <div className="flex items-center gap-2 text-[12px]" style={{color:'var(--muted)'}}>
+          <span className="font-mono">{ticket.id}</span>
+          <span>·</span>
+          <span>processed 0:03 ago</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-[40%_60%] gap-6">
+        {/* Left — original ticket + classification */}
+        <div className="space-y-3">
+          <div className="rounded-lg border" style={{borderColor:'var(--line)', background:'#f7f8fb'}}>
+            <div className="px-4 py-3 flex items-center justify-between border-b" style={{borderColor:'#e9ecf2'}}>
+              <div className="flex items-center gap-2">
+                <ChannelChip channel={ticket.channel} />
+                <span className="font-mono text-[12px]" style={{color:'var(--ink-2)'}}>{ticket.id}</span>
+              </div>
+              <span className="text-[11px]" style={{color:'var(--muted)'}}>{ticket.tsAbs}</span>
+            </div>
+            <div className="px-4 py-4">
+              <div className="text-[13px] font-semibold" style={{color:'var(--ink)'}}>{ticket.name}</div>
+              <div className="text-[12px]" style={{color:'var(--muted)'}}>{ticket.from}</div>
+              {ticket.subject && (
+                <div className="mt-3 text-[14px] font-medium" style={{color:'var(--ink)'}}>{ticket.subject}</div>
+              )}
+              <p className="mt-2 text-[13.5px] leading-relaxed whitespace-pre-line" style={{color:'var(--ink-2)'}}>
+                {ticket.preview}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg border card-shadow p-4" style={{borderColor:'var(--line)'}}>
+            <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Classification summary</div>
+            <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+              <div>
+                <div style={{color:'var(--muted)'}} className="text-[11px]">Category</div>
+                <div className="font-medium" style={{color:'var(--ink)'}}>{CLASSIFICATION.category}</div>
+              </div>
+              <div>
+                <div style={{color:'var(--muted)'}} className="text-[11px]">Priority</div>
+                <span className={"inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[12px] font-medium " + pm.bg + " " + pm.text}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{background:pm.dot}}></span> {pm.label}
+                </span>
+              </div>
+              <div className="col-span-2">
+                <div style={{color:'var(--muted)'}} className="text-[11px] mb-1">Tags</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {CLASSIFICATION.tags.map(t =>
+                    <span key={t} className="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                          style={{background:'var(--navy-50)', color:'var(--navy)'}}>{t}</span>
+                  )}
+                </div>
+              </div>
+              <div>
+                <div style={{color:'var(--muted)'}} className="text-[11px]">Customer</div>
+                <div style={{color:'var(--ink)'}}>{CLASSIFICATION.customerTier}</div>
+              </div>
+              <div>
+                <div style={{color:'var(--muted)'}} className="text-[11px]">Sentiment</div>
+                <div style={{color:'var(--ink)'}}>{CLASSIFICATION.sentiment}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg border card-shadow p-4" style={{borderColor:'var(--line)'}}>
+            <div className="text-[11px] uppercase tracking-[0.12em]" style={{color:'var(--muted)'}}>Customer history</div>
+            <div className="mt-2 space-y-2 text-[13px]" style={{color:'var(--ink-2)'}}>
+              <div className="flex items-center justify-between"><span>Account opened</span><span className="font-mono">Mar 2022</span></div>
+              <div className="flex items-center justify-between"><span>Lifetime orders</span><span className="font-mono">126</span></div>
+              <div className="flex items-center justify-between"><span>Open tickets</span><span className="font-mono">1</span></div>
+              <div className="flex items-center justify-between"><span>CSAT (last 10)</span><span className="font-mono">4.7 / 5</span></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right — draft + actions */}
+        <div className="space-y-3">
+          <div className="bg-white rounded-lg border card-shadow" style={{borderColor:'var(--line)'}}>
+            <div className="px-4 py-3 border-b flex items-center justify-between" style={{borderColor:'var(--line)'}}>
+              <div className="flex items-center gap-2">
+                <span className="text-[14px] font-semibold" style={{color:'var(--ink)'}}>Draft response</span>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded" style={{background:'#eaf2f8', color:'var(--navy)'}}>editable</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {['Direct','Warm','Apologetic'].map(t => (
+                  <button key={t} onClick={()=>setTone(t)}
+                          className="text-[12px] px-2.5 py-1 rounded-md border transition"
+                          style={{
+                            background: tone===t ? 'var(--navy)' : 'white',
+                            color: tone===t ? 'white' : 'var(--ink-2)',
+                            borderColor: tone===t ? 'var(--navy)' : 'var(--line)',
+                          }}>{t}</button>
+                ))}
+              </div>
+            </div>
+            <div className="px-4 py-3 relative">
+              <div className="text-[12px] mb-2" style={{color:'var(--muted)'}}>
+                To: <span className="font-mono" style={{color:'var(--ink-2)'}}>{ticket.from}</span>
+                {ticket.subject && <span> · Subject: <span style={{color:'var(--ink-2)'}}>Re: {ticket.subject}</span></span>}
+              </div>
+              <textarea
+                value={draft}
+                onChange={e=>setDraft(e.target.value)}
+                className="w-full h-[420px] bg-white border rounded-md p-4 text-[13.5px] leading-relaxed resize-none focus-ring scrollbar-thin"
+                style={{borderColor:'var(--line)', color:'var(--ink)'}}
+              />
+              {regenerating && (
+                <div className="absolute inset-0 bg-white/70 rounded-lg flex items-center justify-center fade-in">
+                  <div className="flex items-center gap-2 text-[13px]" style={{color:'var(--navy)'}}>
+                    <span className="inline-block h-4 w-4 rounded-full border-2 spin"
+                          style={{borderColor:'#cfdfeb', borderTopColor:'var(--navy)'}}></span>
+                    Regenerating draft…
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="px-4 pb-4">
+              <div className="text-[11px] uppercase tracking-[0.12em] mb-2" style={{color:'var(--muted)'}}>Sources cited in this draft</div>
+              <div className="flex flex-wrap gap-1.5">
+                {KB_RESULTS.map((r,i)=> (
+                  <button key={i} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] border transition hover:bg-gray-50"
+                          style={{borderColor:'var(--line)', background:'#fafbfc', color:'var(--ink-2)'}}>
+                    <span style={{color:'var(--muted)'}}>{Ic.link}</span>
+                    {r.title}
+                    <span className="font-mono text-[10.5px]" style={{color:'var(--muted)'}}>· {r.score.toFixed(2)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Action bar */}
+          <div className="bg-white rounded-lg border card-shadow p-4" style={{borderColor:'var(--line)'}}>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                onClick={send}
+                disabled={sending || sent}
+                className="inline-flex items-center gap-2 text-white text-[13px] font-semibold btn-tracking uppercase px-5 py-3 rounded-md transition disabled:opacity-70"
+                style={{background: sent ? '#1e7a45' : 'var(--amber)'}}
+                onMouseEnter={e=>{ if(!sending && !sent) e.currentTarget.style.background='var(--amber-600)'; }}
+                onMouseLeave={e=>{ if(!sending && !sent) e.currentTarget.style.background='var(--amber)'; }}
+              >
+                {sent ? (
+                  <><span>{Ic.check}</span> Sent to customer</>
+                ) : sending ? (
+                  <><span className="inline-block h-4 w-4 rounded-full border-2 spin" style={{borderColor:'rgba(255,255,255,0.4)', borderTopColor:'white'}}></span> Sending…</>
+                ) : (
+                  <><span>{Ic.send}</span> Approve &amp; Send</>
+                )}
+              </button>
+              <button
+                onClick={regen}
+                disabled={regenerating || sent}
+                className="inline-flex items-center gap-2 text-[13px] font-semibold btn-tracking uppercase px-5 py-3 rounded-md border-2 transition disabled:opacity-60"
+                style={{borderColor:'var(--navy)', color:'var(--navy)', background:'white'}}
+                onMouseEnter={e=>{ if(!regenerating && !sent) e.currentTarget.style.background='var(--navy-50)'; }}
+                onMouseLeave={e=>{ e.currentTarget.style.background='white'; }}
+              >
+                <span>{Ic.refresh}</span> Regenerate
+              </button>
+              <button
+                disabled={sent}
+                className="inline-flex items-center gap-2 text-[13px] font-semibold btn-tracking uppercase px-5 py-3 rounded-md border transition disabled:opacity-60"
+                style={{borderColor:'#cfd5dd', color:'var(--ink-2)', background:'white'}}
+                onMouseEnter={e=>{ if(!sent) e.currentTarget.style.background='#f5f6f8'; }}
+                onMouseLeave={e=>{ e.currentTarget.style.background='white'; }}
+              >
+                <span style={{color:'#a04a0e'}}>{Ic.alert}</span> Escalate to Specialist
+              </button>
+              <button
+                onClick={onBack}
+                className="text-[13px] font-medium px-3 py-3"
+                style={{color:'var(--navy)'}}
+              >
+                ← Back to Tickets
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {sent && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white rounded-lg card-shadow border px-4 py-3 flex items-center gap-2 slide-up"
+             style={{borderColor:'#cce4d3'}}>
+          <span className="h-7 w-7 rounded-full flex items-center justify-center" style={{background:'#e7f4ec', color:'#1e7a45'}}>{Ic.check}</span>
+          <div className="leading-tight">
+            <div className="text-[13px] font-semibold" style={{color:'var(--ink)'}}>Reply sent</div>
+            <div className="text-[12px]" style={{color:'var(--muted)'}}>{ticket.id} marked resolved · returning to queue…</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- App ---------- */
+function App() {
+  const [tab, setTab] = useState('incoming');
+  const [tickets, setTickets] = useState(TICKETS);
+  const [activeTicket, setActiveTicket] = useState(null);
+  const [stepIdx, setStepIdx] = useState(0);
+  const [reviewTicket, setReviewTicket] = useState(null);
+  const timersRef = useRef([]);
+
+  const clearTimers = () => { timersRef.current.forEach(clearTimeout); timersRef.current = []; };
+
+  const startProcessing = (t) => {
+    clearTimers();
+    setActiveTicket(t);
+    setStepIdx(0);
+    setTab('processing');
+    timersRef.current.push(setTimeout(()=> setStepIdx(1), 900));
+    timersRef.current.push(setTimeout(()=> setStepIdx(2), 2100));
+    timersRef.current.push(setTimeout(()=> setStepIdx(3), 3700));
+  };
+
+  const continueToReview = () => {
+    setReviewTicket(activeTicket);
+    setTab('review');
+  };
+
+  const cancelProcessing = () => {
+    clearTimers();
+    setActiveTicket(null);
+    setStepIdx(0);
+    setTab('incoming');
+  };
+
+  const onSent = (t) => {
+    setTickets(prev => prev.filter(x => x.id !== t.id));
+    setActiveTicket(null);
+    setReviewTicket(null);
+    setStepIdx(0);
+    setTab('incoming');
+  };
+
+  useEffect(()=> () => clearTimers(), []);
+
+  return (
+    <div className="min-h-screen">
+      <Header
+        tab={tab}
+        onTab={(id)=> setTab(id)}
+        queueCount={tickets.length}
+        processingCount={activeTicket ? 1 : 0}
+        reviewCount={reviewTicket ? 1 : 0}
+      />
+
+      {tab === 'incoming' && (
+        <IncomingScreen tickets={tickets} onProcess={startProcessing} processingId={activeTicket?.id} />
+      )}
+      {tab === 'processing' && (
+        <ProcessingScreen ticket={activeTicket} stepIdx={stepIdx} onCancel={cancelProcessing} onContinue={continueToReview} />
+      )}
+      {tab === 'review' && (
+        <ReviewScreen ticket={reviewTicket} onBack={()=>setTab('incoming')} onSent={onSent} />
+      )}
+
+      <footer className="max-w-[1440px] mx-auto px-8 py-6 flex items-center justify-between text-[11px]" style={{color:'var(--muted)'}}>
+        <div>FlowDesk · internal tool prototype</div>
+        <div className="flex items-center gap-3">
+          <span>Build 2026.05.19-r3</span>
+          <span>·</span>
+          <span>Pro queue · US-East</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

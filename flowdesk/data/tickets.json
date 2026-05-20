@@ -1,0 +1,57 @@
+[
+  {
+    "id": "TCK-51001",
+    "channel": "email",
+    "timestamp": "2026-05-19T14:08:00Z",
+    "customer_email": "service@riversideboiler.com",
+    "customer_name": "Evan Price - Riverside Boiler & Heat",
+    "subject": "Order SH-789456 tracking + Taco 007-F5 thermostat compatibility",
+    "customer_message": "Hi support, can you confirm tracking for order SH-789456? Also before I install, is the Taco 007-F5 okay to run in a system controlled by a Honeywell/Resideo T6 Pro thermostat? This is for a 2-zone residential boiler and I need to finish tomorrow morning.",
+    "priority": "high",
+    "category_hint": "Order Status + Product Compatibility"
+  },
+  {
+    "id": "TCK-51002",
+    "channel": "chat",
+    "timestamp": "2026-05-19T14:33:00Z",
+    "customer_email": "dispatch@northpierplumbing.com",
+    "customer_name": "Maya Chen - North Pier Plumbing",
+    "subject": "Return policy question for SharkBite U110LFA fittings",
+    "customer_message": "We ordered several SharkBite reducing connectors and opened two bags before realizing we grabbed the wrong size. Can we return the unopened fittings, and is there a restocking fee? Also confirm if opened HVAC filter items can be returned in the same RMA.",
+    "priority": "medium",
+    "category_hint": "Returns/Exchanges"
+  },
+  {
+    "id": "TCK-51003",
+    "channel": "phone",
+    "timestamp": "2026-05-19T15:02:00Z",
+    "customer_email": "ops@brookfieldmechanical.com",
+    "customer_name": "Luis Ortega - Brookfield Mechanical",
+    "subject": "URGENT: Need commercial expansion tank overnight",
+    "customer_message": "Urgent request from voicemail transcript: We have a commercial boiler job in Denver with a failed expansion tank and need same-day ship options. Please advise stocked alternatives and fastest shipping cutoff. Project is down and customer has no heat.",
+    "priority": "high",
+    "category_hint": "Urgent Fulfillment"
+  },
+  {
+    "id": "TCK-51004",
+    "channel": "email",
+    "timestamp": "2026-05-19T15:21:00Z",
+    "customer_email": "renovations@mapleandmill.co",
+    "customer_name": "Claire Dalton - Maple & Mill Renovations",
+    "subject": "Kohler Rival faucet install on 3-hole sink",
+    "customer_message": "We're installing Kohler Rival K-30471-CP in a client kitchen. Does it support a 3-hole deck mount with side sprayer out of the box, and what is the spout reach/flow rate? Customer asked if the handle remembers temperature between uses.",
+    "priority": "low",
+    "category_hint": "Installation Help"
+  },
+  {
+    "id": "TCK-51005",
+    "channel": "email",
+    "timestamp": "2026-05-19T15:44:00Z",
+    "customer_email": "service@ridgewayheating.com",
+    "customer_name": "Noah Bennett - Ridgeway Heating",
+    "subject": "Warranty claim: Resideo V8043E zone valve not opening",
+    "customer_message": "Order SH-445123 included a Resideo V8043E zone valve that is stuck closed after two weeks. We verified 24V at thermostat and actuator leads. Please advise warranty process and whether you need photos/video before replacement.",
+    "priority": "high",
+    "category_hint": "Warranty Claim"
+  }
+]

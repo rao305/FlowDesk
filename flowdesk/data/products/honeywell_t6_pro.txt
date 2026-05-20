@@ -1,0 +1,45 @@
+Product: Honeywell Home / Resideo T6 Pro Smart Wi-Fi Programmable Thermostat (2H/2C)
+SKU: TH6220WF2006
+Price: $152.84 (approx.)
+
+Description:
+Wi-Fi touchscreen thermostat on the Lyric platform with flexible scheduling and geofencing. Designed to streamline selection, installation, and support for modern HVAC applications.
+
+Specifications:
+- Stages: 2H/2C conventional or 2H/1C heat pump
+- Power: Hardwired, C-Wire required (adapter available in some setups)
+- Display: 6.89 sq. in. touchscreen
+- Color: White
+- Operating Temperature: 37 F to 102 F
+- Programmability: 7-day, 5-2, geolocation
+- Wireless: Wi-Fi
+- Changeover: Auto/Manual
+- Terminal Designations: RC, R, C, W, Y, G, etc.
+
+Compatibility Notes:
+- Compatible with many conventional and heat pump systems.
+- Supports optional outdoor/remote sensors depending on system design.
+- Often used in systems that also include circulator pumps (through relay/zone controls).
+- Replaces prior models such as RCHT8610WF2006 in many retrofit cases.
+
+Installation Notes:
+- Uses UWP mounting system.
+- Professional install guide included.
+- C-Wire required for stable Wi-Fi operation.
+- In hydronic applications, ensure thermostat calls are routed through zone control equipment.
+
+C1 Terminal Info for Circulators:
+- In typical thermostat wiring references, C is the 24V common terminal.
+- For circulator operation, thermostat terminals do not directly power a 115V pump.
+- Use thermostat demand signal into a relay or zone controller that switches circulator line voltage.
+
+Customer Q&A / Review Highlights:
+Q: Does T6 Pro directly run a Taco 007-F5 circulator?
+A: Not directly. Use T6 call signal to a relay/zone panel, then switch circulator power from that panel.
+
+Q: Why is geofencing inconsistent?
+A: Confirm app permissions/location settings and account configuration.
+
+Review Snapshot:
+- Average rating around 4.33/5 from 100+ reviews.
+- Praised for app control and managing multiple properties.

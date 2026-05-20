@@ -1,0 +1,37 @@
+Product: Leviton SmartlockPro Self-Test Tamper-Resistant GFCI Receptacle (15A, White)
+SKU: GFTR1-W
+Price: $26.99 (approx.)
+
+Description:
+Self-testing tamper-resistant GFCI receptacle with reset lockout safety feature and status indicator light. Designed for continuous ground-fault protection in residential and commercial circuits.
+
+Specifications:
+- Amperage: 15A (20A feed-through)
+- Voltage: 125V AC
+- NEMA: 5-15R
+- Color: White
+- Tamper Resistant: Yes
+- Feature: Self-Test + Status Indicator
+- Wiring: Back and side wiring
+- Trip Level: Class A, 5mA
+- Warranty: 2-Year Limited
+
+Compatibility Notes:
+- Fits standard Decora wallplates.
+- Typical for kitchens, bathrooms, exterior, and other GFCI-required locations.
+
+Installation Notes:
+- Slim profile helps with shallow boxes.
+- Back/side wiring with visual clamps improves conductor seating confirmation.
+- Self-grounding clip included.
+- Device performs periodic self-tests after power-up.
+
+Customer Q&A / Review Highlights:
+Q: Does the self-test mean I never manually test?
+A: Manual test is still recommended periodically, but self-test adds ongoing safety checks.
+
+Q: What happens if the device fails self-test?
+A: Reset lockout prevents restoring power when unsafe fault protection is not available.
+
+Customer Insight:
+- Frequently chosen for easy install and confidence in continuous protection.

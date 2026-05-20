@@ -1,0 +1,37 @@
+Product: Honeywell Home / Resideo V8043E Series Zone Valve
+Common SKU Examples: V8043E1012, V8043E5012 (3/4 in. sweat, normally closed)
+Price: $140-$180 (approx., varies by exact model)
+
+Description:
+Two-way on-off low-voltage zone valve for controlling hot-water flow in closed-loop hydronic systems. Combines actuator and valve body with quiet motor operation and auxiliary end switch for boiler/circulator switching logic.
+
+Specifications:
+- Voltage: 24V AC
+- Connection: 3/4 in. Sweat (common)
+- Max Pressure: Up to 300 PSI
+- Fluid Temperature Range: 40 F to 240 F
+- Actuation Timing: Approx. 15 seconds open/close
+- End Switch: Yes (many models)
+- Leads: 18 in., color-coded
+- Design: Normally closed with manual opener
+
+Compatibility Notes:
+- Compatible with standard 24V thermostats and many zone controllers (Taco/Resideo/Honeywell ecosystems).
+- Typical use: boiler zoning, radiant systems, hydronic loops.
+- Intended for hot-water systems; not for steam.
+
+Installation Notes:
+- Can be installed in multiple orientations, including upside down.
+- Sweat connections require proper soldering procedure.
+- Manual opener lever supports testing/service.
+- Wire per diagram when integrating end switch and circulator control.
+
+Customer Q&A / Review Highlights:
+Q: My valve has power but no heat call response. Could end switch wiring be wrong?
+A: Yes. Verify thermostat leads, motor leads, and end switch circuit path to the controller/boiler relay.
+
+Q: Can I manually open the valve for troubleshooting?
+A: Yes, use the built-in manual opener lever.
+
+Customer Insight:
+- Commonly chosen for reliable long-term zone control in hydronic applications.

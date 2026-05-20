@@ -1,0 +1,42 @@
+Product: Taco 007-F5 Cast Iron Circulator Pump, 1/25 HP
+SKU: 007-F5
+Price: $165.35 (approx.)
+
+Description:
+Efficient, reliable, and easy to maintain circulator with maintenance-free design. Features a replaceable cartridge with all moving parts, self-lubricating operation, and quiet performance. Designed for residential hydronic and radiant heating systems. Cast iron construction with no mechanical seal.
+
+Specifications:
+- Power: 1/25 HP
+- Voltage: 115V, 60 Hz, 0.71 Amps
+- Max Flow: 23 GPM (0-23 GPM range)
+- Max Head: 10 ft (0-10 ft range)
+- Max Pressure: 125 PSI
+- Temperature Range: 40 F to 240 F
+- Connection: Flanged x Flanged (3/4 in., 1 in., 1-1/4 in., 1-1/2 in. compatible)
+- Material: Cast Iron
+- RPM: 3250
+- Warranty: 3 Year (full flange-to-flange)
+
+Compatibility Notes:
+- Compatible with hydronic systems, radiant heating, hydro-air fan coils, indirect water heaters, chilled water cooling.
+- Universal flange-to-flange dimensions support many replacement jobs.
+- Works on standard 115V power.
+- Frequently paired with thermostat-controlled zones, including systems using Honeywell/Resideo T6 Pro controls through proper zone relay/control wiring.
+
+Installation Notes:
+- Plug-on or flanged installation depending on setup.
+- Mount per circulator guidelines (commonly horizontal motor orientation).
+- Follow flow arrow direction on body.
+- Field-serviceable cartridge simplifies future maintenance.
+
+Customer Q&A / Review Highlights:
+Q: Is Taco 007-F5 compatible with Honeywell T6 Pro thermostat systems?
+A: Generally yes when the T6 is controlling a 24V zone valve/relay and the pump is switched through the control panel. Verify wiring at the relay/controller.
+
+Q: Can this replace older Taco 007 models?
+A: In many residential hydronic systems, yes, due to common flange dimensions and standard 115V operation.
+
+Review Snapshot:
+- Average rating around 4.81/5 from 452+ reviews.
+- Customers praise quiet operation, reliability, and easy replacement.
+- Some early failures reported but typically handled under warranty.

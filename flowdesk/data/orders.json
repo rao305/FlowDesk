@@ -1,0 +1,36 @@
+[
+  {
+    "order_id": "SH-789456",
+    "order_date": "2026-05-16",
+    "customer_email": "service@riversideboiler.com",
+    "items": [
+      {
+        "sku": "007-F5",
+        "name": "Taco 007-F5 Cast Iron Circulator Pump, 1/25 HP",
+        "quantity": 1,
+        "unit_price": 165.35
+      }
+    ],
+    "status": "shipped",
+    "tracking_number": "1Z999AA10123456784",
+    "ship_date": "2026-05-17",
+    "estimated_delivery": "2026-05-21"
+  },
+  {
+    "order_id": "SH-445123",
+    "order_date": "2026-05-01",
+    "customer_email": "service@ridgewayheating.com",
+    "items": [
+      {
+        "sku": "V8043E1012",
+        "name": "Resideo V8043E Series Zone Valve, 3/4 in. Sweat, Normally Closed",
+        "quantity": 2,
+        "unit_price": 149.99
+      }
+    ],
+    "status": "delivered",
+    "tracking_number": "1Z999AA10987654321",
+    "ship_date": "2026-05-02",
+    "estimated_delivery": "2026-05-06"
+  }
+]
